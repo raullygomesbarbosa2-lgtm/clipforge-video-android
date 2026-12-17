@@ -1,0 +1,34 @@
+name: Build Android prototype
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Extract project
+        run: unzip -q ClipForge-Android-Fonte.zip
+      - name: Compile debug APK
+        working-directory: ClipForge
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClipForge-prototipo-sem-IA
+          path: ClipForge/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish prototype release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp ClipForge/app/build/outputs/apk/debug/app-debug.apk ClipForge-prototipo-sem-IA.apk
+          gh release create prototipo-v0.1 ClipForge-prototipo-sem-IA.apk --prerelease --title 'ClipForge protótipo sem IA' --notes 'Apenas protótipo; não gera animações por IA. A exportação e o funcionamento no Android não foram testados.'
