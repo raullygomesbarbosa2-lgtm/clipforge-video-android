@@ -1,4 +1,4 @@
-name: Build Android prototype
+name: Build ClipForge AI Android test client
 on:
   push:
     branches: [main]
@@ -17,18 +17,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Extract project
-        run: unzip -q ClipForge-Android-Fonte.zip
+      - name: Extract AI client project
+        run: unzip -q ClipForge-ai-android-source.zip
       - name: Compile debug APK
-        working-directory: ClipForge
+        working-directory: ClipForge-ai-android
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: ClipForge-prototipo-sem-IA
-          path: ClipForge/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish prototype release
+          name: ClipForge-cliente-IA-nao-testado
+          path: ClipForge-ai-android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish test release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp ClipForge/app/build/outputs/apk/debug/app-debug.apk ClipForge-prototipo-sem-IA.apk
-          gh release create prototipo-v0.1 ClipForge-prototipo-sem-IA.apk --prerelease --title 'ClipForge protótipo sem IA' --notes 'Apenas protótipo; não gera animações por IA. A exportação e o funcionamento no Android não foram testados.'
+          cp ClipForge-ai-android/app/build/outputs/apk/debug/app-debug.apk ClipForge-cliente-IA-teste.apk
+          gh release create cliente-ia-teste-${{ github.run_number }} ClipForge-cliente-IA-teste.apk --prerelease --title 'ClipForge cliente IA — teste não validado' --notes 'Cliente Android experimental. Não contém gerador de IA: exige servidor próprio com GPU. Geração real, sincronização labial, integração e funcionamento em aparelho não foram testados.'
