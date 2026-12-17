@@ -1,0 +1,4 @@
+# Optional local-only narration extras. Install after requirements.txt.
+# Kokoro model weights are Apache-2.0; see README for model/voice details.
+kokoro>=0.9.4,<1
+soundfile>=0.12,<1
